@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Librarian Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LIBRARIAN PORTAL</span><h1>Library Management</h1><p class="muted">Monitor issued books and maintain the book catalogue.</p></div></div>
+<div class="stats">
+    <div class="stat-card"><span>Books in catalogue</span><strong>{{ books|length }}</strong></div>
+    <div class="stat-card"><span>Currently issued</span><strong>{{ issued|length }}</strong></div>
+    <div class="stat-card"><span>Overdue returns</span><strong>{{ overdue_count }}</strong></div>
+</div>
+<section class="panel">
+    <div class="section-heading"><div><h2>All issued books</h2><p class="muted">Student name and due date for every active loan.</p></div></div>
+    {% if issued %}
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th></tr></thead><tbody>
+    {% for item in issued %}
+    <tr><td><strong>{{ item.full_name }}</strong><small>{{ item.username }}</small></td><td>{{ item.title }}<small>{{ item.book_code }}</small></td><td>{{ item.issue_date }}</td><td>{{ item.due_date }}</td>
+    <td>{% if item.due_date < today.isoformat() %}<span class="pill overdue">Overdue</span>{% else %}<span class="pill active">On time</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty">No books are currently issued.</div>{% endif %}
+</section>
+<section class="panel">
+    <div class="section-heading"><div><h2>Add a book</h2><p class="muted">Add a new title to the library catalogue.</p></div></div>
+    <form class="add-book-form" method="POST" action="{{ url_for('add_book') }}">
+        <div><label>Book ID</label><input name="book_code" required placeholder="e.g. B007"></div>
+        <div><label>Book title</label><input name="title" required placeholder="Book title"></div>
+        <div><label>Author</label><input name="author" required placeholder="Author name"></div>
+        <div><label>Copies</label><input type="number" name="copies" min="0" value="1" required></div>
+        <button class="btn primary" type="submit">Add book</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="section-heading"><div><h2>Book catalogue</h2><p class="muted">Current stock and availability.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Total copies</th><th>Available</th></tr></thead><tbody>
+    {% for book in books %}<tr><td>{{ book.book_code }}</td><td>{{ book.title }}</td><td>{{ book.author }}</td><td>{{ book.total_copies }}</td><td>{{ book.available_copies }}</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

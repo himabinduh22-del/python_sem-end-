@@ -1,0 +1,21 @@
+  {% extends "base.html" %}
+{% block title %}Login | Campus Library Desk{% endblock %}
+{% block content %}
+<section class="login-wrap">
+    <div class="login-intro">
+        <span class="eyebrow">AL UNIVERSITY</span>
+        <h1>Welcome to your<br><span>Campus Library</span></h1>
+        <p>Search the catalogue, borrow books, track due dates and manage returns from one place.</p>
+        <div class="login-points"><span>✓ 7-day borrowing period</span><span>✓ Automatic late-fine calculation</span><span>✓ Student and librarian portals</span></div>
+    </div>
+    <div class="panel login-panel">
+        <h2>Sign in</h2><p class="muted">Enter your library account details.</p>
+        <form method="POST">
+            <label>Username</label><input name="username" required autocomplete="username" placeholder="Enter username">
+            <label>Password</label><input type="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+            <button class="btn primary full" type="submit">Login to library</button>
+        </form>
+        <a class="btn full" href="{{ url_for('register') }}" style="margin-top: 12px; text-align: center; display: block;">New here? Register</a>
+    </div>
+</section>
+{% endblock %}

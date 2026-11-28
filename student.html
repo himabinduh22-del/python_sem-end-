@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">STUDENT PORTAL</span><h1>My Library Dashboard</h1><p class="muted">Borrow books and keep track of your return dates.</p></div></div>
+<div class="stats">
+    <div class="stat-card"><span>Books currently held</span><strong>{{ active_count }} <small>/ 3</small></strong></div>
+    <div class="stat-card"><span>Overdue books</span><strong>{{overdue_count}}</strong></div>
+    <div class="stat-card"><span>Borrowing period</span><strong>7 <small>days</small></strong></div>
+</div>
+<section class="panel">
+    <div class="section-heading"><div><h2>My borrowed books</h2><p class="muted">Return a book to make it available again.</p></div></div>
+    {% if loans %}
+    <div class="table-wrap"><table><thead><tr><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for loan in loans %}
+    <tr><td><strong>{{ loan.title }}</strong><small>{{ loan.book_code }} · {{ loan.author }}</small></td>
+        <td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td>
+        <td>{% if loan.due_date < today.isoformat() %}<span class="pill overdue">Overdue</span>{% else %}<span class="pill active">On time</span>{% endif %}</td>
+        <td><form method="POST" action="{{ url_for('return_book', loan_id=loan.id) }}"><button class="btn small" type="submit">Return book</button></form></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty">You have not borrowed any books yet.</div>{% endif %}
+</section>
+<section class="panel">
+    <div class="section-heading"><div><h2>Book catalogue</h2><p class="muted">Choose a book to issue. You can hold up to 3 books at a time.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Available copies</th><th>Action</th></tr></thead><tbody>
+    {% for book in books %}
+    <tr><td>{{ book.book_code }}</td><td><strong>{{ book.title }}</strong></td><td>{{ book.author }}</td>
+        <td>{% if book.available_copies > 0 %}<span class="pill active">{{ book.available_copies }} available</span>{% else %}<span class="pill unavailable">Not available</span>{% endif %}</td>
+        <td><form method="POST" action="{{ url_for('issue_book', book_id=book.id) }}"><button class="btn small primary" type="submit" {% if book.available_copies == 0 or active_count >= 3 %}disabled{% endif %}>Issue book</button></form></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}
